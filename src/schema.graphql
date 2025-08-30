@@ -1,0 +1,62 @@
+type Query {
+  businessPartners(limit: Int = 20, country: String, search: String): [BusinessPartner!]!
+  businessPartner(id: ID!): BusinessPartner
+  products(limit: Int = 20, search: String): [Product!]!
+  product(id: ID!): Product
+  salesOrders(limit: Int = 20, status: SalesOrderStatus): [SalesOrder!]!
+  salesOrder(id: ID!): SalesOrder
+}
+
+type Mutation {
+  createSalesOrder(input: CreateSalesOrderInput!): SalesOrder!
+  updateSalesOrderStatus(id: ID!, status: SalesOrderStatus!): SalesOrder!
+}
+
+type BusinessPartner {
+  id: ID!
+  name: String!
+  country: String!
+  email: String
+  orders(limit: Int = 10): [SalesOrder!]!
+}
+
+type Product {
+  id: ID!
+  name: String!
+  price: Float!
+  currency: String!
+}
+
+type SalesOrder {
+  id: ID!
+  number: String!
+  status: SalesOrderStatus!
+  customer: BusinessPartner!
+  items: [SalesOrderItem!]!
+  netAmount: Float!
+  currency: String!
+}
+
+type SalesOrderItem {
+  product: Product!
+  quantity: Int!
+  price: Float!
+  amount: Float!
+}
+
+enum SalesOrderStatus {
+  NEW
+  CONFIRMED
+  SHIPPED
+  CANCELLED
+}
+
+input CreateSalesOrderInput {
+  customerId: ID!
+  items: [CreateItemInput!]!
+}
+
+input CreateItemInput {
+  productId: ID!
+  quantity: Int!
+}

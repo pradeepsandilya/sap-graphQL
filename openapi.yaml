@@ -1,0 +1,77 @@
+openapi: 3.0.3
+info:
+  title: SAP-Inspired Graph API (GraphQL) - OpenAPI Wrapper
+  version: 1.0.0
+  description: |
+    OpenAPI wrapper describing a GraphQL endpoint at `/graphql` so it can be
+    onboarded into API Management gateways. The underlying schema is defined in SDL
+    (`schema.graphql`) inside the repository.
+servers:
+  - url: http://localhost:4001
+paths:
+  /graphql:
+    post:
+      summary: GraphQL Endpoint
+      description: |
+        Send GraphQL queries and mutations. The request supports both JSON and
+        `application/graphql`. For APIM policies (auth, quotas, transforms), apply them here.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query:
+                  type: string
+                  description: GraphQL query or mutation string
+                  example: |
+                    query {
+                      salesOrders(status: NEW) {
+                        number
+                        netAmount
+                        currency
+                        customer { name }
+                      }
+                    }
+                variables:
+                  type: object
+                  additionalProperties: true
+                  description: Variables map for parameterized operations
+                operationName:
+                  type: string
+                  description: Optional operation name for multi-operation documents
+          application/graphql:
+            schema:
+              type: string
+              example: "query { products { id name price } }"
+      responses:
+        "200":
+          description: GraphQL response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+                    description: Successful operation data
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message: { type: string }
+                        locations:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              line: { type: integer }
+                              column: { type: integer }
+                        path:
+                          type: array
+                          items: { oneOf: [{ type: string }, { type: integer }] }
+components: {}
